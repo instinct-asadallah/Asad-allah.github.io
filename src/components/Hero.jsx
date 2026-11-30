@@ -61,9 +61,9 @@ const Hero = () => {
 
                 {/* PHOTO ROW: title left, photo centered, buttons right (desktop) */}
                 <div className="w-full flex flex-col items-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-6 lg:gap-10">
-                <div className="hidden md:flex flex-col items-end text-right mt-[24vh] z-30">
-                    <p className="text-2xl lg:text-3xl 2xl:text-4xl font-bold tracking-tight text-gray-900 leading-tight">
-                        Product Owner<br /><span className="text-gray-400 font-light">&amp;</span> Business Analyst
+                <div className="hidden md:flex flex-col items-center justify-center text-center mt-[26vh] h-[140px] w-[230px] justify-self-end border border-gray-900 z-30">
+                    <p className="text-xl lg:text-2xl font-bold tracking-tight text-gray-900 leading-[1.2]">
+                        Product Owner<br /><span className="text-gray-400 font-light">&amp;</span><br />Business Analyst
                     </p>
                 </div>
                 <motion.div
@@ -71,7 +71,7 @@ const Hero = () => {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 1.2, ease: "easeOut" }}
-                    className="relative w-[85%] md:w-[min(45vw,600px)] max-w-[600px] z-20 mt-0 md:mt-1 overflow-visible" // Mobile: Wider image, less negative margin
+                    className="relative w-[85%] md:w-[min(50vw,670px)] max-w-[600px] md:max-w-[670px] z-20 mt-0 md:-mt-[7.5vw] overflow-visible" // Mobile: Wider image, less negative margin
                 >
                     <img
                         src={heroImage}
@@ -84,11 +84,11 @@ const Hero = () => {
                         }}
                     />
                 </motion.div>
-                <div className="hidden md:flex flex-col items-start gap-4 mt-[24vh] z-30">
-                    <a href="#work" className="group inline-flex items-center justify-center gap-3 min-w-[220px] lg:min-w-[230px] px-7 lg:px-9 py-5 bg-gray-900 text-white text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
+                <div className="hidden md:flex flex-col items-stretch gap-4 mt-[26vh] h-[140px] w-[230px] justify-self-start z-30">
+                    <a href="#work" className="group inline-flex items-center justify-center gap-3 flex-1 px-4 bg-gray-900 text-white text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-yellow-300 hover:text-black hover:border-yellow-300 transition-colors duration-300">
                         View My Work <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
                     </a>
-                    <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 min-w-[220px] lg:min-w-[230px] px-7 lg:px-9 py-5 bg-transparent text-gray-900 text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
+                    <a href="/Assad_Allah_CV.pdf" target="_blank" rel="noreferrer" className="group inline-flex items-center justify-center gap-3 flex-1 px-4 bg-transparent text-gray-900 text-[13px] font-mono font-bold uppercase tracking-[0.25em] border border-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300">
                         Download CV <span className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
                     </a>
                 </div>
