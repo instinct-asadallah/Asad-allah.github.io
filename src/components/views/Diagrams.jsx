@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useLang } from "@/i18n/LanguageContext";
-import { useScroll, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 // Custom vector visuals in the site's editorial style (ink / warm paper / yellow).
 // Every diagram is drawn from the case's real, published content — no generic art.
 
@@ -91,24 +91,39 @@ export const ClicksDiagram = ({ labels }) => (
 );
 
 // Growth steps: analysis -> build -> launch -> growth (services / conceptual)
-export const GrowthDiagram = ({ labels }) => (
-  <svg viewBox="0 0 740 190" className="w-full h-auto" role="img" aria-label={labels.join(" - ")}>
-    <path d="M30 170 H 715" stroke="#e5e7eb" strokeWidth="1" />
-    {labels.map((l, i) => {
-      const h = 34 + i * 30;
-      const x = 50 + i * 140;
-      const last = i === labels.length - 1;
-      return (
-        <g key={l}>
-          <rect x={x} y={170 - h} width="100" height={h} fill={last ? yellow : "none"} fillOpacity={last ? 0.85 : 1} stroke={ink} strokeWidth={last ? 2 : 1.4} />
-          <text x={x + 50} y={170 - h + (last ? h / 2 + 4 : 22)} textAnchor="middle" fontSize="12" fill={ink} fontFamily="monospace" fontWeight={last ? "bold" : "normal"}>{l}</text>
-        </g>
-      );
-    })}
-    <path d={`M50 ${150 - 0} L ${50 + (labels.length - 1) * 140 + 100} ${170 - (34 + (labels.length - 1) * 30) - 18}`} stroke={ink} strokeWidth="1" strokeDasharray="2 5" />
-    <circle cx={50 + (labels.length - 1) * 140 + 100} cy={170 - (34 + (labels.length - 1) * 30) - 18} r="5" fill={ink} />
-  </svg>
-);
+export const GrowthDiagram = ({ labels }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] });
+  const n = labels.length;
+  const line = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
+  return (
+    <div ref={ref} className="relative flex items-end gap-4 lg:gap-6 pt-6 pb-6">
+      {labels.map((l, i) => {
+        const last = i === n - 1;
+        const start = (i / n) * 0.8;
+        return (
+          <GrowthStep key={l} i={i} last={last} label={l} p={scrollYProgress} start={start} />
+        );
+      })}
+      <motion.span aria-hidden="true" style={{ scaleX: line, transformOrigin: "var(--o)" }} className="absolute start-0 end-0 bottom-[-14px] h-[6px] bg-gray-900 [--o:left] rtl:[--o:right]" />
+    </div>
+  );
+};
+
+const GrowthStep = ({ i, last, label, p, start }) => {
+  const opacity = useTransform(p, [start, start + 0.14], [0, 1]);
+  const y = useTransform(p, [start, start + 0.14], [60, 0]);
+  const scale = useTransform(p, [start, start + 0.14], [0.9, 1]);
+  return (
+    <motion.div
+      style={{ opacity, y, scale, minHeight: 120 + i * 48 }}
+      className={`relative flex-1 flex flex-col justify-between border-2 border-gray-900 px-4 py-4 ${last ? "bg-yellow-300 shadow-[6px_6px_0_0_#111827]" : "bg-white"}`}
+    >
+      <span className="font-mono text-lg font-bold text-gray-700">{String(i + 1).padStart(2, "0")}</span>
+      <span className="text-2xl lg:text-3xl font-extrabold text-gray-900 leading-tight">{label}</span>
+    </motion.div>
+  );
+};
 
 // Phone layout: real HTML steps with body-size text (the SVGs above are for md+ only).
 // Each step: number + label (+ optional sub line). The last step is the highlighted one.
