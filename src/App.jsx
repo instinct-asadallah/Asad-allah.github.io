@@ -23,6 +23,7 @@ import Contact from "@/components/Contact";
 import useSmoothScroll from "@/useSmoothScroll";
 import BuilderScene from "@/components/home/BuilderScene";
 import { builderScenes } from "@/data/builderScenes";
+import { pathToView, viewToPath } from "@/routes";
 
 // Inner views (click-through)
 import CaseFilesView from "@/components/views/CaseFilesView";
@@ -46,6 +47,8 @@ function App() {
   // ?view=cases|services|about (&case=<id>) opens an inner view directly (deep links + verification screenshots)
   const [view, setView] = useState(() => {
     if (typeof window === "undefined") return null;
+    const fromPath = pathToView(window.location.pathname);
+    if (fromPath) return fromPath;
     const params = new URLSearchParams(window.location.search);
     const name = params.get("view");
     if (name === "cases" || name === "services" || name === "about") {
@@ -72,10 +75,22 @@ function App() {
 
   const openView = (name, caseId = null) => {
     savedScroll.current = window.scrollY;
-    setView({ name, caseId });
+    const next = { name, caseId };
+    window.history.pushState({}, "", viewToPath(next) + window.location.search);
+    setView(next);
   };
 
-  const closeView = () => setView(null);
+  const closeView = () => {
+    window.history.pushState({}, "", viewToPath(null) + window.location.search);
+    setView(null);
+  };
+
+  // Browser back/forward follows the real URL
+  useEffect(() => {
+    const onPop = () => setView(pathToView(window.location.pathname));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // Footer links open inner views through a window event
   useEffect(() => {
@@ -104,6 +119,7 @@ function App() {
     };
     if (view) {
       savedScroll.current = 0;
+      window.history.pushState({}, "", viewToPath(null) + window.location.search);
       setView(null);
       requestAnimationFrame(() => requestAnimationFrame(scroll));
     } else {

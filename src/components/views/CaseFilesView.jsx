@@ -1,3 +1,4 @@
+import { viewToPath } from "@/routes";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
@@ -108,6 +109,7 @@ const CaseFilesView = ({ initialId, onClose }) => {
   const isMobile = useIsMobile();
   const [activeId, setActiveId] = useState(initialId || cases[0].id);
   const active = cases.find((c) => c.id === activeId) || cases[0];
+  const firstRun = useRef(true);
 
   useEffect(() => {
     if (initialId) setActiveId(initialId);
@@ -115,6 +117,10 @@ const CaseFilesView = ({ initialId, onClose }) => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    // keep the address bar on the case that is open (desktop reader)
+    const next = viewToPath({ name: "cases", caseId: activeId });
+    if (firstRun.current) { firstRun.current = false; return; }
+    if (window.location.pathname !== next) window.history.replaceState({}, "", next + window.location.search);
   }, [activeId]);
 
   return (
