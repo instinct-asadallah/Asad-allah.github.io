@@ -230,3 +230,7 @@ html[data-snap] * {
 @media (prefers-reduced-motion: reduce) {
   .intro-logo svg * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
+
+/* Typing dots in the assistant chat */
+.dot { width: 6px; height: 6px; border-radius: 9999px; background: #6B7280; display: inline-block; animation: chat-dot 1s infinite ease-in-out; }
+@keyframes chat-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }

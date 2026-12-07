@@ -13,6 +13,8 @@ const TEXT = {
     placeholder: "Type your question",
     send: "Send",
     close: "Close",
+    bot: "Assistant",
+    you: "You",
     busy: "The assistant is busy right now. Please try again in a minute, or email him at contact@asad-allah.com.",
     fail: "I could not answer just now. You can email contact@asad-allah.com.",
     note: "Your messages stay in this tab only.",
@@ -26,6 +28,8 @@ const TEXT = {
     placeholder: "اكتب سؤالك",
     send: "إرسال",
     close: "إغلاق",
+    bot: "المساعد",
+    you: "أنت",
     busy: "المساعد مشغول الآن. جرّب بعد دقيقة، أو راسله على contact@asad-allah.com.",
     fail: "ما قدرت أجاوب هلق. فيك تراسله على contact@asad-allah.com.",
     note: "رسائلك تبقى في هذه الصفحة فقط.",
@@ -47,7 +51,7 @@ export function currentSection() {
   return "other";
 }
 
-export default function ChatPanel({ onClose, onPhase }) {
+export default function ChatPanel({ open = true, onClose, onPhase }) {
   const { lang } = useLang();
   const tx = TEXT[lang === "ar" ? "ar" : "en"];
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -57,7 +61,7 @@ export default function ChatPanel({ onClose, onPhase }) {
   const end = useRef(null);
   const abort = useRef(null);
 
-  useEffect(() => { end.current && end.current.scrollIntoView({ block: "end" }); }, [msgs]);
+  useEffect(() => { end.current && open && end.current.scrollIntoView({ block: "end" }); }, [msgs, open]);
   useEffect(() => () => { abort.current && abort.current.abort(); onPhase && onPhase(null); }, []); // eslint-disable-line
 
   const ask = async (q) => {
@@ -101,48 +105,56 @@ export default function ChatPanel({ onClose, onPhase }) {
       dir={dir}
       role="dialog"
       aria-label={tx.title}
-      className="fixed z-[65] bottom-0 inset-x-0 md:inset-x-auto md:bottom-[150px] md:end-6 md:w-[380px] max-h-[75vh] md:max-h-[70vh] flex flex-col bg-white text-[#111827] border border-[#111827] md:border-2 shadow-[0_-10px_30px_rgba(17,24,39,0.35)] md:shadow-[10px_10px_0_rgba(17,24,39,0.16),0_22px_48px_rgba(17,24,39,0.38)]"
+      className={`fixed z-[65] bottom-0 inset-x-0 md:inset-x-auto md:bottom-[150px] md:end-6 md:w-[390px] h-[80vh] max-h-[560px] md:h-[540px] md:max-h-[72vh] ${open ? "flex" : "hidden"} flex-col overflow-hidden bg-[#F3F4F6] text-[#111827] border border-[#111827] md:border-2 shadow-[0_-10px_30px_rgba(17,24,39,0.35)] md:shadow-[10px_10px_0_rgba(17,24,39,0.16),0_22px_48px_rgba(17,24,39,0.38)]`}
       style={{ fontFamily: lang === "ar" ? '"IBM Plex Sans Arabic", sans-serif' : undefined }}
     >
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-2">
-        <div>
-          <div className="font-mono font-bold text-sm tracking-widest uppercase leading-tight"><span className="bg-[#FDE047] px-1">{tx.title}</span></div>
-          <div className="text-xs text-gray-500 mt-1">{tx.sub}</div>
+      {/* Header: who you are talking to */}
+      <div className="flex items-center gap-3 px-4 py-3 bg-[#111827] text-white">
+        <span aria-hidden className="relative shrink-0 w-10 h-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,#60A5FA,#1D4ED8_55%,#0B1B4D)] shadow-[0_0_14px_rgba(59,130,246,0.7)]">
+          <span className="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#111827]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="font-mono font-bold text-[13px] tracking-widest rtl:tracking-normal uppercase leading-tight truncate">{tx.title}</div>
+          <div className="text-[12px] text-gray-300 mt-0.5 leading-tight">{tx.sub}</div>
         </div>
-        <button type="button" onClick={onClose} aria-label={tx.close} className="p-2 -m-2 font-mono text-gray-500 hover:text-[#111827]">✕</button>
+        <button type="button" onClick={onClose} aria-label={tx.close} className="p-2 -m-2 font-mono text-gray-300 hover:text-[#FDE047]">✕</button>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-2 space-y-2 min-h-[120px]" aria-live="polite">
-        <Bubble who="assistant">{tx.hello}</Bubble>
+
+      {/* Conversation */}
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-3" aria-live="polite">
+        <Bubble who="assistant" label={tx.bot}>{tx.hello}</Bubble>
         {msgs.map((m, i) => {
-          if (m.role === "user") return <Bubble key={i} who="user">{m.content}</Bubble>;
+          if (m.role === "user") return <Bubble key={i} who="user" label={tx.you}>{m.content}</Bubble>;
           const r = parseReply(m.content);
           const acts = r.actions;
           return (
             <div key={i} className="space-y-1.5">
-              <Bubble who="assistant">{r.text || "…"}</Bubble>
+              <Bubble who="assistant" label={tx.bot} typing={!r.text}>{r.text}</Bubble>
               {acts.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 ps-9">
                   {acts.map((id) => (
-                    <button key={id} type="button" onClick={() => ACTIONS[id].run()} className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider px-3 py-2 bg-[#111827] text-white hover:bg-[#1D4ED8]">
+                    <button key={id} type="button" onClick={() => ACTIONS[id].run()} className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider rtl:tracking-normal px-3 py-2 bg-white border border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-[#FDE047] transition-colors">
                       <span aria-hidden>{ACTIONS[id].icon}</span>{ACTIONS[id].label[lang === "ar" ? "ar" : "en"]}
                     </button>
                   ))}
                 </div>
               )}
-              {r.src && r.src !== "none" && <div className="font-mono text-[10px] uppercase tracking-wider text-gray-400 px-1">{tx.source}: {r.src}</div>}
+              {r.src && r.src !== "none" && <div className="font-mono text-[10px] uppercase tracking-wider rtl:tracking-normal text-gray-400 ps-9">{tx.source}: {r.src}</div>}
             </div>
           );
         })}
-        {showPrompts && (
-          <div className="flex flex-wrap gap-2 pt-1">
-            {tx.prompts.map((p) => (
-              <button key={p} type="button" onClick={() => ask(p)} className="font-mono text-xs uppercase tracking-wider px-3 py-1.5 border border-[#111827] hover:bg-[#111827] hover:text-white">{p}</button>
-            ))}
-          </div>
-        )}
         <div ref={end} />
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="flex gap-2 px-4 pt-2 pb-2">
+
+      {/* Quick questions, then the message bar */}
+      {showPrompts && (
+        <div className="flex flex-wrap gap-2 px-3 pb-3">
+          {tx.prompts.map((p) => (
+            <button key={p} type="button" onClick={() => ask(p)} className="text-[13px] px-3 py-1.5 bg-white border border-[#111827] hover:bg-[#FDE047] transition-colors">{p}</button>
+          ))}
+        </div>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); ask(text); }} className="flex items-center gap-2 px-3 py-3 bg-white border-t border-[#111827]">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -150,20 +162,29 @@ export default function ChatPanel({ onClose, onPhase }) {
           onBlur={() => !busy && onPhase && onPhase(null)}
           maxLength={MAX_CHARS}
           placeholder={tx.placeholder}
-          className="flex-1 min-w-0 rounded-none border border-[#111827] px-3 py-2 text-base outline-none focus:bg-[#FDE047]/20"
+          aria-label={tx.placeholder}
+          className="flex-1 min-w-0 rounded-none bg-[#F3F4F6] border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-[#111827]"
         />
-        <button type="submit" disabled={busy || !text.trim()} className="px-4 py-2 rounded-none bg-[#111827] text-[#FDE047] font-mono text-xs uppercase tracking-wider disabled:opacity-30">{tx.send}</button>
+        <button type="submit" disabled={busy || !text.trim()} aria-label={tx.send} className="shrink-0 w-11 h-11 flex items-center justify-center bg-[#FDE047] border border-[#111827] text-[#111827] text-xl font-bold disabled:opacity-30 hover:bg-[#111827] hover:text-[#FDE047] transition-colors">
+          <span className="rtl:-scale-x-100" aria-hidden>➤</span>
+        </button>
       </form>
-      <div className="px-4 pb-3 font-mono text-[10px] uppercase tracking-wider text-gray-400">{tx.note}</div>
+      <div className="px-4 pb-2 bg-white text-center font-mono text-[10px] uppercase tracking-wider rtl:tracking-normal text-gray-400">{tx.note}</div>
     </div>
   );
 }
 
-function Bubble({ who, children }) {
+function Bubble({ who, label, typing, children }) {
   const mine = who === "user";
   return (
-    <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[88%] whitespace-pre-wrap break-words px-3 py-2 text-[15px] leading-snug ${mine ? "bg-[#111827] text-white" : "bg-white border border-gray-300"}`}>{children}</div>
+    <div className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
+      {!mine && <span aria-hidden className="shrink-0 w-7 h-7 rounded-full bg-[radial-gradient(circle_at_35%_30%,#60A5FA,#1D4ED8_55%,#0B1B4D)]" />}
+      <div className={`max-w-[80%] ${mine ? "text-end" : ""}`}>
+        <div className="font-mono text-[10px] uppercase tracking-wider rtl:tracking-normal text-gray-500 mb-0.5 px-0.5">{label}</div>
+        <div className={`text-start whitespace-pre-wrap break-words px-3.5 py-2.5 text-[15px] leading-snug ${mine ? "bg-[#FDE047] text-[#111827] border border-[#111827] shadow-[3px_3px_0_rgba(17,24,39,0.9)]" : "bg-white border border-gray-300 shadow-[3px_3px_0_rgba(17,24,39,0.12)]"}`}>
+          {typing ? <span className="inline-flex gap-1 py-1" aria-label="…"><i className="dot" /><i className="dot" style={{ animationDelay: "0.15s" }} /><i className="dot" style={{ animationDelay: "0.3s" }} /></span> : children}
+        </div>
+      </div>
     </div>
   );
 }

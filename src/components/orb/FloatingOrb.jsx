@@ -28,6 +28,7 @@ export default function FloatingOrb() {
   const rtlRef = useRef(rtl);
   rtlRef.current = rtl;
   const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);   // the panel stays mounted once opened, so closing with X keeps the conversation until a refresh
   const [phase, setPhase] = useState(null);
   const openRef = useRef(false);
   const input = useRef({ lookX: 0, lookY: 0, tap: 0 });
@@ -108,6 +109,7 @@ export default function FloatingOrb() {
   const toggle = (v) => {
     openRef.current = v;
     setOpen(v);
+    if (v) setEverOpened(true);
     if (v) { input.current.lookX = -0.4; input.current.lookY = 0.3; }
   };
 
@@ -127,7 +129,7 @@ export default function FloatingOrb() {
       >
         <GlowOrb agentState={state} input={input} />
       </Motion.div>
-      {open && <ChatPanel onClose={() => toggle(false)} onPhase={setPhase} />}
+      {(open || everOpened) && <ChatPanel open={open} onClose={() => toggle(false)} onPhase={setPhase} />}
       {typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orbdebug") && <div
         dir="ltr"
         className={`fixed bottom-2 md:bottom-6 z-[60] ${rtl ? "right-2 md:right-6" : "left-2 md:left-6"} rounded-xl bg-white/95 border border-gray-200 shadow-lg p-2 flex gap-1 text-xs font-mono`}
